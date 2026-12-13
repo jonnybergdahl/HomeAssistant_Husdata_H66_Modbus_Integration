@@ -12,6 +12,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from husdata_h66 import REGO600_REGISTERS
+from modbus_connection import ModbusTcpParams
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -84,15 +85,32 @@ def mock_web(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
 
 
 @pytest.fixture
-def mock_modbus(mock_unit: MockModbusUnit) -> Generator[MockModbusUnit]:
+def modbus_params() -> list[ModbusTcpParams]:
+    """The connection parameters of every Modbus unit handed out, in order."""
+    return []
+
+
+@pytest.fixture
+def mock_modbus(
+    mock_unit: MockModbusUnit, modbus_params: list[ModbusTcpParams]
+) -> Generator[MockModbusUnit]:
     """Hand out the mock unit instead of opening real Modbus connections."""
 
     @asynccontextmanager
-    async def temporary_unit(*args: Any) -> AsyncIterator[MockModbusUnit]:
+    async def temporary_unit(
+        hass: HomeAssistant, params: ModbusTcpParams, unit_id: int
+    ) -> AsyncIterator[MockModbusUnit]:
+        modbus_params.append(params)
         yield mock_unit
 
+    def get_unit(
+        hass: HomeAssistant, entry: Any, params: ModbusTcpParams, unit_id: int
+    ) -> MockModbusUnit:
+        modbus_params.append(params)
+        return mock_unit
+
     with (
-        patch("custom_components.husdata_h66.async_get_unit", return_value=mock_unit),
+        patch("custom_components.husdata_h66.async_get_unit", get_unit),
         patch(
             "custom_components.husdata_h66.config_flow.async_get_temporary_unit",
             temporary_unit,

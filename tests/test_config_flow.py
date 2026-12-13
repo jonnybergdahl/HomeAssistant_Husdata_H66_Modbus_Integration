@@ -6,7 +6,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ModbusTcpParams
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from custom_components.husdata_h66.const import (
     CONF_CONTROLLER,
     CONF_FIRMWARE,
+    CONF_MODBUS_HOST,
     CONF_REGISTERS,
     CONF_SCAN_INTERVAL,
     CONF_UNIT_ID,
@@ -44,7 +45,27 @@ async def test_user_flow(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "H66 Rego 600"
     assert result["result"].unique_id == MAC
-    assert result["data"] == ENTRY_DATA
+    assert result["data"] == {**ENTRY_DATA, CONF_MODBUS_HOST: None}
+
+
+async def test_user_flow_through_proxy(
+    hass: HomeAssistant,
+    mock_web: AiohttpClientMocker,
+    mock_modbus: MockModbusUnit,
+    modbus_params: list[ModbusTcpParams],
+) -> None:
+    result = await hass.config_entries.flow.async_configure(
+        await _start(hass),
+        {**USER_INPUT, CONF_PORT: 5020, CONF_MODBUS_HOST: " proxy.example "},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    # The web page (and so the MAC) still comes from the H66 itself.
+    assert mock_web.mock_calls[0][1].human_repr() == URL
+    assert result["result"].unique_id == MAC
+    assert result["data"][CONF_HOST] == HOST
+    assert result["data"][CONF_MODBUS_HOST] == "proxy.example"
+    # The probe and the setup of the new entry both connected to the proxy.
+    assert {(p.host, p.port) for p in modbus_params} == {("proxy.example", 5020)}
 
 
 async def test_user_flow_without_web_page(
@@ -105,6 +126,34 @@ async def test_reconfigure(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_PORT] == 5020
+
+
+async def test_reconfigure_to_proxy_and_back(
+    hass: HomeAssistant,
+    setup_integration: MockConfigEntry,
+    modbus_params: list[ModbusTcpParams],
+) -> None:
+    entry = setup_integration
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, CONF_MODBUS_HOST: "proxy.example"}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.unique_id == MAC
+    assert entry.data[CONF_MODBUS_HOST] == "proxy.example"
+    # Probe and reload both went through the proxy.
+    assert [p.host for p in modbus_params[-2:]] == ["proxy.example"] * 2
+
+    # Clearing the field (the form then leaves it out) goes back to the H66.
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.data[CONF_MODBUS_HOST] is None
+    assert [p.host for p in modbus_params[-2:]] == [HOST] * 2
 
 
 async def test_reconfigure_wrong_device(

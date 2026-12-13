@@ -8,10 +8,10 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_REGISTERS
+from .const import CONF_MODBUS_HOST, CONF_REGISTERS
 from .coordinator import H66ConfigEntry
 
-TO_REDACT = {CONF_HOST, "mac", "unique_id"}
+TO_REDACT = {CONF_HOST, CONF_MODBUS_HOST, "mac", "unique_id"}
 
 
 async def async_get_config_entry_diagnostics(

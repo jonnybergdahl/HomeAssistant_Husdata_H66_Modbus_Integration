@@ -27,6 +27,7 @@ import voluptuous as vol
 from .const import (
     CONF_CONTROLLER,
     CONF_FIRMWARE,
+    CONF_MODBUS_HOST,
     CONF_REGISTERS,
     CONF_SCAN_INTERVAL,
     CONF_UNIT_ID,
@@ -57,6 +58,7 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
             ),
             vol.Coerce(int),
         ),
+        vol.Optional(CONF_MODBUS_HOST): TextSelector(),
     }
 )
 
@@ -82,6 +84,8 @@ async def _async_probe(hass: HomeAssistant, user_input: dict[str, Any]) -> Probe
     host = user_input[CONF_HOST].strip()
     port = user_input[CONF_PORT]
     unit_id = user_input[CONF_UNIT_ID]
+    # Always stored, also when empty, so clearing it on reconfigure sticks.
+    modbus_host = (user_input.get(CONF_MODBUS_HOST) or "").strip() or None
 
     info: H66Info | None
     try:
@@ -94,7 +98,7 @@ async def _async_probe(hass: HomeAssistant, user_input: dict[str, Any]) -> Probe
 
     try:
         async with async_get_temporary_unit(
-            hass, ModbusTcpParams(host=host, port=port), unit_id
+            hass, ModbusTcpParams(host=modbus_host or host, port=port), unit_id
         ) as unit:
             report = await HusdataH66(unit, registers).async_update()
     except (ModbusError, HomeAssistantError) as err:
@@ -111,6 +115,7 @@ async def _async_probe(hass: HomeAssistant, user_input: dict[str, Any]) -> Probe
             CONF_HOST: host,
             CONF_PORT: port,
             CONF_UNIT_ID: unit_id,
+            CONF_MODBUS_HOST: modbus_host,
             CONF_REGISTERS: registers_to_data(registers),
             CONF_FIRMWARE: info.firmware if info else None,
             CONF_CONTROLLER: controller,

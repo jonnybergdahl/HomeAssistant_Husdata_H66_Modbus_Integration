@@ -75,6 +75,7 @@ You can also set it up manually:
 1. Go to **Settings** > **Devices & services** > **Add integration**
 2. Search for **Husdata H66**
 3. Enter the H66's host name or IP address. Keep port `502` and unit ID `1` unless you changed them in the H66.
+   If you connect through a Modbus proxy (see [Sharing the H66 with other Modbus clients](#sharing-the-h66-with-other-modbus-clients)), enter the proxy's address under **Modbus proxy** and its port under **Port**.
 4. Click **Submit**
 
 > To change the polling interval (default 30 seconds), open the integration's **Configure** action. If the H66's address changes, use **Reconfigure**.
@@ -84,6 +85,24 @@ You can also set it up manually:
 The H66 numbers its Modbus registers one per parameter, in the order of its home page, so the addresses depend on the heat pump and can move after an H66 firmware update or when you add custom registers. The integration reads the register map, firmware version, controller and MAC address from the H66 home page when you add it and every time it starts. If the page can't be read, it uses the map it stored last time.
 
 Custom registers you add in the H66 show up as sensors, named as on the H66 web page.
+
+### Sharing the H66 with other Modbus clients
+
+The H66 accepts only one Modbus client at a time, and Home Assistant keeps its connection open. To let something else read the H66 too, for example a second Home Assistant or a Modbus tool, run a Modbus TCP proxy such as [modbus-proxy](https://github.com/tiagocoutinho/modbus-proxy). The proxy keeps the one connection to the H66 and passes the clients' requests on one at a time. For example, as a Docker Compose service:
+
+```yaml
+services:
+  modbus-proxy:
+    image: python:3.13-slim
+    restart: unless-stopped
+    command: >-
+      sh -c "pip install --no-cache-dir modbus-proxy==0.8.0
+      && exec modbus-proxy --modbus tcp://<H66 address>:502 --bind tcp://0:502"
+    ports:
+      - "502:502"
+```
+
+Then enter the proxy's address under **Modbus proxy** and its port under **Port**, in setup or with **Reconfigure**. The H66 address stays the H66's: the integration still reads the register map from the H66 web page. While Home Assistant is connected straight to the H66, the H66 refuses the proxy, so disable the entry before you reconfigure it, and enable it again afterwards.
 
 ## Entities
 

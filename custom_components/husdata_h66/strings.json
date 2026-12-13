@@ -6,12 +6,14 @@
         "data": {
           "host": "Host",
           "port": "Port",
-          "unit_id": "Unit ID"
+          "unit_id": "Unit ID",
+          "modbus_host": "Modbus proxy"
         },
         "data_description": {
           "host": "Host name or IP address of the H66.",
-          "port": "The H66 MODBUS_PORT setting, usually 502.",
-          "unit_id": "Modbus unit ID, usually 1."
+          "port": "Modbus TCP port: the H66 MODBUS_PORT setting (usually 502), or the proxy's port if you use one.",
+          "unit_id": "Modbus unit ID, usually 1.",
+          "modbus_host": "Optional. Host name or IP address of a Modbus TCP proxy to connect through instead of the H66, so other Modbus clients can share it. The H66 web page is still read from the host above."
         }
       },
       "reconfigure": {
@@ -19,12 +21,14 @@
         "data": {
           "host": "Host",
           "port": "Port",
-          "unit_id": "Unit ID"
+          "unit_id": "Unit ID",
+          "modbus_host": "Modbus proxy"
         },
         "data_description": {
           "host": "Host name or IP address of the H66.",
-          "port": "The H66 MODBUS_PORT setting, usually 502.",
-          "unit_id": "Modbus unit ID, usually 1."
+          "port": "Modbus TCP port: the H66 MODBUS_PORT setting (usually 502), or the proxy's port if you use one.",
+          "unit_id": "Modbus unit ID, usually 1.",
+          "modbus_host": "Optional. Host name or IP address of a Modbus TCP proxy to connect through instead of the H66, so other Modbus clients can share it. The H66 web page is still read from the host above."
         }
       }
     },

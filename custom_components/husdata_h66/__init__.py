@@ -14,6 +14,7 @@ from modbus_connection import ModbusTcpParams
 from .const import (
     CONF_CONTROLLER,
     CONF_FIRMWARE,
+    CONF_MODBUS_HOST,
     CONF_REGISTERS,
     CONF_UNIT_ID,
     DOMAIN,
@@ -100,7 +101,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: H66ConfigEntry) -> bool:
         unit = async_get_unit(
             hass,
             entry,
-            ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT]),
+            ModbusTcpParams(
+                # Through a Modbus proxy when one is set; the web page is
+                # always read from the H66 itself.
+                host=entry.data.get(CONF_MODBUS_HOST) or entry.data[CONF_HOST],
+                port=entry.data[CONF_PORT],
+            ),
             entry.data[CONF_UNIT_ID],
         )
     except HomeAssistantError as err:

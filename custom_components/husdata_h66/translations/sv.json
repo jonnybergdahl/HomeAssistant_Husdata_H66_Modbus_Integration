@@ -6,12 +6,14 @@
         "data": {
           "host": "Värd",
           "port": "Port",
-          "unit_id": "Enhets-ID"
+          "unit_id": "Enhets-ID",
+          "modbus_host": "Modbus-proxy"
         },
         "data_description": {
           "host": "Värdnamn eller IP-adress till H66.",
-          "port": "Inställningen MODBUS_PORT i H66, oftast 502.",
-          "unit_id": "Modbus enhets-ID, oftast 1."
+          "port": "Modbus TCP-port: inställningen MODBUS_PORT i H66 (oftast 502), eller proxyns port om du använder en.",
+          "unit_id": "Modbus enhets-ID, oftast 1.",
+          "modbus_host": "Valfri. Värdnamn eller IP-adress till en Modbus TCP-proxy att ansluta via i stället för direkt till H66, så att andra Modbus-klienter kan dela på den. H66:s webbsida läses fortfarande från värden ovan."
         }
       },
       "reconfigure": {
@@ -19,12 +21,14 @@
         "data": {
           "host": "Värd",
           "port": "Port",
-          "unit_id": "Enhets-ID"
+          "unit_id": "Enhets-ID",
+          "modbus_host": "Modbus-proxy"
         },
         "data_description": {
           "host": "Värdnamn eller IP-adress till H66.",
-          "port": "Inställningen MODBUS_PORT i H66, oftast 502.",
-          "unit_id": "Modbus enhets-ID, oftast 1."
+          "port": "Modbus TCP-port: inställningen MODBUS_PORT i H66 (oftast 502), eller proxyns port om du använder en.",
+          "unit_id": "Modbus enhets-ID, oftast 1.",
+          "modbus_host": "Valfri. Värdnamn eller IP-adress till en Modbus TCP-proxy att ansluta via i stället för direkt till H66, så att andra Modbus-klienter kan dela på den. H66:s webbsida läses fortfarande från värden ovan."
         }
       }
     },
