@@ -16,19 +16,22 @@ from .coordinator import H66Coordinator
 
 def device_info(coordinator: H66Coordinator) -> DeviceInfo:
     """Device info for the gateway and the heat pump behind it."""
-    info = DeviceInfo(
+    # Build it in one call: DeviceInfo is a dataclass from Home Assistant
+    # 2026.12, and setting keys on it afterwards is deprecated.
+    extra: dict[str, Any] = {}
+    if coordinator.controller:
+        extra["hw_version"] = coordinator.controller
+    if coordinator.mac:
+        extra["connections"] = {(CONNECTION_NETWORK_MAC, coordinator.mac)}
+    return DeviceInfo(
         identifiers={(DOMAIN, coordinator.device_key)},
         name=coordinator.config_entry.title,
         manufacturer=MANUFACTURER,
         model=MODEL,
         sw_version=coordinator.firmware,
         configuration_url=f"http://{coordinator.config_entry.data[CONF_HOST]}/",
+        **extra,
     )
-    if coordinator.controller:
-        info["hw_version"] = coordinator.controller
-    if coordinator.mac:
-        info["connections"] = {(CONNECTION_NETWORK_MAC, coordinator.mac)}
-    return info
 
 
 class H66Entity(CoordinatorEntity[H66Coordinator]):
