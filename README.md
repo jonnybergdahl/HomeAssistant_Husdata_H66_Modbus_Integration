@@ -111,6 +111,20 @@ Names below are for a Rego 600, with the meanings from Husdata's [variable list 
 | External control | Switch | Config, disabled by default. The H66 can't read it back, so it shows what you last set. Husdata warns it can behave unpredictably on a Rego 600 |
 | Reset alarm | Button | Turns the heat pump off for 10 seconds and on again |
 
+## Debug logging
+
+When you report a problem, a debug log and the diagnostics help a lot:
+
+1. Go to **Settings** > **Devices & services** > **Husdata H66**
+2. Open the menu (⋮) and select **Enable debug logging**
+3. Wait until the problem has happened at least once
+4. Open the menu (⋮) again and select **Disable debug logging**. Home Assistant downloads the log.
+5. Open the menu (⋮) on the H66 entry and select **Download diagnostics**
+
+Attach both files to the issue. The diagnostics hold the register map with the current values, the firmware version and the controller, with the host and MAC address left out.
+
+The log shows, for every poll, the values that changed and where they were read, for example `Changed: heat_curve_parallel (holding 17) 0.5 -> 50.0`. It also shows the raw Modbus traffic in hex (`tmodbus.raw_traffic`), which tells whether the H66 really sent a value. Debug logging writes a line for every request, so turn it off when you're done.
+
 ## Development
 
 ```bash
