@@ -28,6 +28,10 @@ SWITCHES: tuple[SwitchEntityDescription, ...] = (
         # Husdata warns it can behave unpredictably on a Rego 600.
         entity_registry_enabled_default=False,
     ),
+    # Only there when the H66 has EXP_PORT set to EXT. What an active port
+    # does is set in the heat pump.
+    SwitchEntityDescription(key="ext_port_1", translation_key="ext_port_1"),
+    SwitchEntityDescription(key="ext_port_2", translation_key="ext_port_2"),
 )
 
 

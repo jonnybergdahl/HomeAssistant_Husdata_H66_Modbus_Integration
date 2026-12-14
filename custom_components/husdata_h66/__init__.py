@@ -35,7 +35,13 @@ PLATFORMS: list[Platform] = [
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # Entities replaced by another platform: (old platform, register key).
-_REPLACED_ENTITIES = (("number", "electric_heater_max_power"),)
+_REPLACED_ENTITIES = (
+    ("number", "electric_heater_max_power"),
+    # Generic sensors from before the EXT ports became switches, keyed by the
+    # names the H66 web page gives them.
+    ("sensor", "var_12fa_ext_control_port_1"),
+    ("sensor", "var_12fb_ext_control_port_2"),
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

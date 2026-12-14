@@ -285,6 +285,69 @@ async def test_diagnostics(
     }
 
 
+def _page_with_ext_ports() -> str:
+    """The home page with EXP_PORT set to EXT, as an H66 on 360801 shows it."""
+    return (
+        home_page()
+        .replace(
+            "<td>&nbsp;CFAA</td><td>40&nbsp;Input</td>",
+            "<td>&nbsp;<a href='?id=40'><span class='setting' title='Setting"
+            " between: 0 and 1'>12FA</span></a></td><td>40&nbsp;Hold</td>"
+            "<td>EXT control Port 1</td><td>1&nbsp;</td></tr>"
+            "<tr bgcolor='#b3b3b3'><td>&nbsp;<a href='?id=41'><span class='setting'"
+            " title='Setting between: 0 and 1'>12FB</span></a></td>"
+            "<td>41&nbsp;Hold</td><td>EXT control Port 2</td><td>0&nbsp;</td></tr>"
+            "<tr bgcolor='#FFFFFF'><td>&nbsp;CFAA</td><td>42&nbsp;Input</td>",
+        )
+        .replace(
+            "<td>&nbsp;5FAB</td><td>41&nbsp;Input</td>",
+            "<td>&nbsp;5FAB</td><td>43&nbsp;Input</td>",
+        )
+    )
+
+
+async def test_ext_ports(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    mock_modbus: MockModbusUnit,
+) -> None:
+    aioclient_mock.get(URL, text=_page_with_ext_ports())
+    mock_modbus.holding[40] = 1
+    mock_modbus.holding[41] = 0
+    mock_modbus.input[42] = 2150
+    mock_modbus.input[43] = 2
+    config_entry.add_to_hass(hass)
+    # Generic sensors an earlier version made for the ports.
+    registry = er.async_get(hass)
+    old = [
+        registry.async_get_or_create(
+            "sensor", DOMAIN, f"{MAC}_{key}", config_entry=config_entry
+        )
+        for key in ("var_12fa_ext_control_port_1", "var_12fb_ext_control_port_2")
+    ]
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert all(registry.async_get(entry.entity_id) is None for entry in old)
+    port_1 = hass.states.get(entity_id(hass, "switch", "ext_port_1"))
+    port_2 = entity_id(hass, "switch", "ext_port_2")
+    assert port_1.state == STATE_ON
+    assert port_1.attributes["friendly_name"] == "H66 Rego 600 EXT port 1"
+    assert hass.states.get(port_2).state == STATE_OFF
+    assert registry.async_get(port_2).entity_category is None
+    # The registers after the ports moved with them.
+    power = hass.states.get(entity_id(hass, "sensor", "power_consumption"))
+    assert power.state == "2150"
+
+    writes = _writes(mock_modbus)
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": port_2}, blocking=True
+    )
+    assert [(w.address, w.values) for w in writes] == [(41, [1])]
+    assert hass.states.get(port_2).state == STATE_ON
+
+
 async def test_swedish_names(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

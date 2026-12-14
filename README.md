@@ -128,6 +128,7 @@ Names below are for a Rego 600, with the meanings from Husdata's [variable list 
 | Electric heater max power | Select | 3, 6 or 9 kW. Config |
 | Electric heater allowed | Switch | Takes effect the next time the electric heater would start. Config |
 | External control | Switch | Config, disabled by default. The H66 can't read it back, so it shows what you last set. Husdata warns it can behave unpredictably on a Rego 600 |
+| EXT port 1/2 | Switch | Only with Husdata's EXT cable and **EXP_PORT** set to **EXT** in the H66 **Config** menu. What an active port does is set in the heat pump: on a Rego 600, service menu 5.7 makes its EXT input block the additional heater, the compressor or hot water. Husdata warns that EXT on a Rego 600 can behave unpredictably |
 | Reset alarm | Button | Turns the heat pump off for 10 seconds and on again |
 
 ## Debug logging

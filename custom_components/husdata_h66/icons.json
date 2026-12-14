@@ -88,6 +88,12 @@
       },
       "external_control": {
         "default": "mdi:remote"
+      },
+      "ext_port_1": {
+        "default": "mdi:electric-switch"
+      },
+      "ext_port_2": {
+        "default": "mdi:electric-switch"
       }
     }
   }

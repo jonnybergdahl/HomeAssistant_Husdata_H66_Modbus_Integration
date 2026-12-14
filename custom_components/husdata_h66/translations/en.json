@@ -226,6 +226,12 @@
       },
       "external_control": {
         "name": "External control"
+      },
+      "ext_port_1": {
+        "name": "EXT port 1"
+      },
+      "ext_port_2": {
+        "name": "EXT port 2"
       }
     }
   },
