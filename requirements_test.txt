@@ -1,6 +1,8 @@
 pytest-homeassistant-custom-component
 husdata-h66-modbus==0.1.4
-# Requirements of Home Assistant's modbus component, which the tests load
+# Requirements of Home Assistant's bluetooth and modbus components, which the
+# tests load. Pinned to the versions in their manifest.json.
+habluetooth==7.1.2
 modbus-connection[tmodbus]
-pymodbus
+pymodbus==3.13.1
 ruff
